@@ -4,6 +4,7 @@
 #
 #   PKG      – Android application ID   (e.g. dev.pomo)
 #   ACTIVITY – launcher activity        (optional, default .MainActivity)
+#   APP_NAME – GitHub release title     (optional, default $(PKG))
 #
 # Machine-specific values (JAVA_HOME, ANDROID_HOME, ...) belong in your shell
 # profile or in a git-ignored env.mk, never in version-controlled Makefiles.
@@ -16,6 +17,7 @@ _DEVKIT := $(patsubst %/,%,$(dir $(lastword $(MAKEFILE_LIST))))
 -include env.mk
 
 ACTIVITY ?= .MainActivity
+APP_NAME ?= $(PKG)
 ADB      ?= adb
 # Gradle modules whose release APKs are verified and published (space separated).
 MODULES  ?= app
@@ -63,7 +65,7 @@ publish: _publish-check release
 	 (cd "$$DIR" && sha256sum *.apk > SHA256SUMS); \
 	 echo "Publishing v$$VERSION:"; ls "$$DIR"; \
 	 gh release create "v$$VERSION" "$$DIR"/* --target "$$(git rev-parse HEAD)" \
-	   --title "$(PKG) v$$VERSION" --generate-notes
+	   --title "$(APP_NAME) v$$VERSION" --generate-notes
 
 ## install: Push the debug APK to a connected device / emulator
 install:

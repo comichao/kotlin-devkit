@@ -32,7 +32,8 @@ make clean
 make help
 ```
 
-Variables: `PKG` (required), `ACTIVITY` (default `.MainActivity`), `GRADLE`, `ADB`, `APK`.
+Variables: `PKG` (required), `ACTIVITY` (default `.MainActivity`), `APP_NAME` (GitHub release title, default
+`PKG`), `GRADLE`, `ADB`, `APK`.
 Machine-specific settings go in a git-ignored `env.mk` (see `env.mk.example`).
 
 ## Release
