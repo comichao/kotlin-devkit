@@ -28,7 +28,7 @@ GRADLE   ?= $(if $(wildcard ./gradlew),./gradlew,gradle)
 # $(shell) runs when used, unlike $(wildcard), which caches directory contents from before the build.
 APK         ?= $(shell ls app/build/outputs/apk/debug/*.apk 2>/dev/null | head -n1)
 
-.PHONY: debug release publish install deploy run phone logcat logcat-save bump clean help
+.PHONY: debug release publish play-check play-bundles play-upload install deploy run phone logcat logcat-save bump clean help
 
 ## debug: Build a debug APK
 debug:
@@ -66,6 +66,25 @@ publish: _publish-check release
 	 echo "Publishing v$$VERSION:"; ls "$$DIR"; \
 	 gh release create "v$$VERSION" "$$DIR"/* --target "$$(git rev-parse HEAD)" \
 	   --title "$(APP_NAME) v$$VERSION" --generate-notes
+
+## play-check: Query highest live Google Play version codes (requires PLAY_SERVICE_ACCOUNT_JSON)
+play-check:
+	$(PYTHON) $(_DEVKIT)/scripts/play_upload.py check --package "$(PKG)"
+
+## play-bundles: Build signed Google Play .aab bundles for $(MODULES) with -PplayBundle
+play-bundles:
+	$(GRADLE) $(foreach m,$(MODULES),:$(m):bundleRelease) -PplayBundle -q
+
+## play-upload: Upload signed Play bundles (TRACK=production NOTES=path/to/notes.txt DRAFT=1)
+play-upload:
+	@PHONE=$$(ls app/build/outputs/bundle/release/*.aab 2>/dev/null | head -n1); \
+	 WEAR=$$(ls wear/build/outputs/bundle/release/*.aab 2>/dev/null | head -n1); \
+	 ARGS="--package $(PKG) --track $(or $(TRACK),production)"; \
+	 [ -n "$$PHONE" ] && ARGS="$$ARGS --phone $$PHONE"; \
+	 [ -n "$$WEAR" ] && ARGS="$$ARGS --wear $$WEAR"; \
+	 [ -n "$(NOTES)" ] && ARGS="$$ARGS --notes $(NOTES)"; \
+	 [ -n "$(DRAFT)" ] && ARGS="$$ARGS --draft"; \
+	 $(PYTHON) $(_DEVKIT)/scripts/play_upload.py upload $$ARGS
 
 ## install: Push the debug APK to a connected device / emulator
 install:

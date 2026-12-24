@@ -21,6 +21,10 @@ include kotlin-devkit/common.mk
 ```
 make debug       Build a debug APK (./gradlew or gradle assembleDebug)
 make release     Build a signed release APK (see below)
+make publish     Build signed release APKs and create a GitHub release
+make play-check  Query highest live Google Play version codes (Phone & Wear)
+make play-bundles Build signed Play .aab bundles (-PplayBundle)
+make play-upload Upload signed Play bundles via the Play Developer API
 make install     adb install -r the APK
 make deploy      debug + install
 make run         Launch the app
@@ -55,4 +59,13 @@ signingConfigs {
 buildTypes { release { signingConfig = signingConfigs.getByName("release") } }
 ```
 
-Play upload is not covered yet.
+## Google Play API (`play-check` / `play-upload`)
+
+Set `PLAY_SERVICE_ACCOUNT_JSON` in your git-ignored `env.mk` (a Google Cloud service account key granted
+**Release manager** access in Play Console) and install `google-api-python-client` + `google-auth`:
+
+```bash
+make play-check
+make play-bundles
+make play-upload TRACK=production NOTES=releases/play-upload-0.5.1/release-notes.txt DRAFT=1
+```
